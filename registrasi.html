@@ -333,7 +333,7 @@
       canvas.height = video.videoHeight || 480;
       canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
 
-      capturedImageBase64 = canvas.toDataURL('image/jpeg', 0.85);
+      capturedImageBase64 = canvas.toDataURL('image/jpeg', 0.8);
       photoPreview.src = capturedImageBase64;
 
       if (streamKamera) {
@@ -366,32 +366,32 @@
         image: capturedImageBase64
       };
 
-      panggilJsonp(
-        { action: 'simpanRegistrasi', payload: JSON.stringify(payload) },
-        (res) => {
-          btnSubmit.innerText = 'Registrasi';
-          if (res && res.success) {
-            tampilPopup('Berhasil', res.message);
-            nisnInput.value = '';
-            namaInput.value = '';
-            kelasInput.value = '';
-            nisnStatus.innerText = '';
-            capturedImageBase64 = '';
-            siswaValid = false;
-            photoPreview.style.display = 'none';
-            btnRetake.style.display = 'none';
-            btnOpenCam.style.display = 'inline-block';
-          } else {
-            tampilPopup('Gagal', (res && res.message) ? res.message : 'Gagal menyimpan registrasi.');
-          }
-          cekKelengkapanForm();
-        },
-        (err) => {
-          btnSubmit.innerText = 'Registrasi';
-          tampilPopup('Gagal', 'Terjadi kesalahan saat mengirim registrasi: ' + err.message);
-          cekKelengkapanForm();
-        }
-      );
+      fetch(GAS_REGISTRASI_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      })
+      .then(() => {
+        btnSubmit.innerText = 'Registrasi';
+        tampilPopup('Berhasil', `Data registrasi a.n ${payload.nama} (${payload.nisn}) telah dikirim. File foto: ${payload.nama}_${payload.nisn}.jpg.`);
+
+        nisnInput.value = '';
+        namaInput.value = '';
+        kelasInput.value = '';
+        nisnStatus.innerText = '';
+        capturedImageBase64 = '';
+        siswaValid = false;
+        photoPreview.style.display = 'none';
+        btnRetake.style.display = 'none';
+        btnOpenCam.style.display = 'inline-block';
+        cekKelengkapanForm();
+      })
+      .catch(err => {
+        btnSubmit.innerText = 'Registrasi';
+        tampilPopup('Gagal', 'Terjadi kesalahan saat mengirim registrasi: ' + err);
+        cekKelengkapanForm();
+      });
     }
   </script>
 </body>
